@@ -80,7 +80,7 @@ class OrchestratorClient {
         const { type, config } = mod
         switch (type) {
           case 'heartbeat': {
-            const { heartbeat_interval: heartbeatInterval } = config
+            const { heartbeatInterval } = config
             this.heartbeatTask = new HeartbeatTask(this.axios, this.instanceId, heartbeatInterval)
             this.heartbeatTask.start()
             break
@@ -127,6 +127,9 @@ class OrchestratorClient {
   }
 
   async destroy () {
+    if (this.heartbeatTask) {
+      await this.heartbeatTask.stop()
+    }
     const { instanceId, axios } = this
     try {
       await axios.delete(`/api/destroy/${instanceId}`)

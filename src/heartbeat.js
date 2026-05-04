@@ -17,7 +17,7 @@ class HeartbeatTask {
 
   async stop () {
     this.stopped = true
-    this.heartbeatTask && clearInterval(this.heartbeatTask)
+    this.heartbeatTask && clearTimeout(this.heartbeatTask)
     delete this.heartbeatTask
   }
 
@@ -38,8 +38,11 @@ class HeartbeatTask {
       } catch (e) {
         debug(`Error sending heartbeat: ${e.message}`)
       }
+      if (!this.stopped) {
+        this.heartbeatTask = setTimeout(task, interval)
+      }
     }
-    this.heartbeatTask = setInterval(task, interval)
+    this.heartbeatTask = setTimeout(task, interval)
   }
 }
 
